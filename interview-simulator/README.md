@@ -1,5 +1,7 @@
 # 대기업 AI 5:1 모의 면접 시뮬레이터
 
+**공개 주소: <https://geonhee929.github.io/interview-simulator/>**
+
 브라우저에서 바로 여는 **단일 HTML 파일**(`index.html`) 면접 연습 앱입니다. 외부 CDN·폰트·이미지 의존이 없어 파일 하나만 복사해도 동작하고, GitHub Pages에 그대로 올릴 수 있습니다.
 
 ## 바로 쓰기
