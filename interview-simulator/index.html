@@ -394,6 +394,56 @@ kbd{
   border-radius:50%;filter:blur(6px);
 }
 
+/* speech bubble above the speaking interviewer */
+.speech-bubble{
+  position:absolute; left:0; bottom:0; z-index:5;
+  width:max-content; max-width:min(460px, calc(100% - 20px)); min-width:0;
+  padding:10px 14px 12px; border-radius:16px; text-align:left;
+  background:linear-gradient(180deg,#ffffff,#e9f1ff); color:#0d1a30;
+  border:1px solid rgba(140,185,255,.9);
+  box-shadow:0 22px 46px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(79,157,255,.22), 0 0 30px rgba(79,157,255,.18);
+  transform:translateX(-50%) translateY(8px) scale(.95); transform-origin:50% 100%;
+  opacity:0; pointer-events:none;
+  transition:opacity .26s ease, transform .26s ease, filter .26s ease;
+  will-change:left,bottom,transform,opacity;
+}
+.speech-bubble.on{opacity:1; transform:translateX(-50%) translateY(0) scale(1)}
+.speech-bubble::after{
+  content:''; position:absolute; left:calc(50% + var(--tail-x,0px)); bottom:-9px;
+  width:18px; height:18px; transform:translateX(-50%) rotate(45deg);
+  background:#e9f1ff; border-right:1px solid rgba(140,185,255,.9); border-bottom:1px solid rgba(140,185,255,.9);
+  border-radius:0 0 5px 0; box-shadow:5px 5px 9px -4px rgba(0,0,0,.4);
+}
+.sb-head{display:flex; align-items:center; gap:7px; margin-bottom:5px; min-width:0}
+.sb-avatar{width:22px; height:22px; border-radius:50%; overflow:hidden; flex:none; background:#d9e7fb; border:1.5px solid #6aa6f5}
+.sb-avatar svg{width:100%; height:100%; display:block}
+.sb-who{font-size:11.5px; font-weight:800; color:#1f4f96; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sb-live{display:inline-flex; align-items:flex-end; gap:2px; height:11px; margin-left:auto; flex:none; padding-left:6px}
+.sb-live i{width:2.5px; height:4px; border-radius:2px; background:#2f7ae5; opacity:.3}
+.speech-bubble.speaking .sb-live i{animation:sbWave .7s ease-in-out infinite}
+.speech-bubble.speaking .sb-live i:nth-child(2){animation-delay:.15s}
+.speech-bubble.speaking .sb-live i:nth-child(3){animation-delay:.3s}
+@keyframes sbWave{0%,100%{height:4px; opacity:.35}50%{height:11px; opacity:1}}
+.sb-text{font-size:15.5px; font-weight:800; line-height:1.44; letter-spacing:-.35px; color:#0c1b33; word-break:keep-all; white-space:pre-wrap}
+/* 프롬프터가 열리면: 말풍선은 프롬프터 아래 레이어로 내려가고 흐려져 글자를 가리지 않는다 */
+.stage.hint-on .speech-bubble{z-index:1; pointer-events:none}
+.stage.hint-on .speech-bubble.on{opacity:.1; filter:blur(1px); transform:translateX(-50%) translateY(0) scale(.98)}
+
+/* 카메라·마이크 연결 중 상태 */
+.stage-status{
+  position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); z-index:9;
+  display:none; align-items:center; gap:11px; padding:12px 18px; border-radius:14px;
+  background:rgba(11,19,34,.9); border:1px solid rgba(125,175,240,.42);
+  box-shadow:0 20px 50px -20px #000, 0 0 0 1px rgba(0,0,0,.3);
+  backdrop-filter:blur(10px) saturate(120%); -webkit-backdrop-filter:blur(10px) saturate(120%);
+  text-align:left; pointer-events:none; max-width:calc(100% - 24px);
+}
+.stage-status.on{display:flex; animation:fadeIn .2s ease both}
+.stage-status .ss-txt{font-size:13px; font-weight:800; color:#eef5ff; letter-spacing:-.2px; line-height:1.35}
+.stage-status small{display:block; font-size:11px; font-weight:600; color:#93a9c7; margin-top:3px; line-height:1.4}
+.ss-spin{width:16px; height:16px; border-radius:50%; border:2px solid rgba(125,175,240,.25); border-top-color:#6fb0ff; animation:ssSpin .8s linear infinite; flex:none}
+@keyframes ssSpin{to{transform:rotate(360deg)}}
+
 /* PIP self view */
 .pip{
   position:absolute;right:14px;bottom:calc(16% + 10px);z-index:8;
@@ -640,6 +690,15 @@ kbd{
   .q-text{font-size:14.5px}
   .stage-topline{top:8px;left:8px;gap:5px}
   .q-chip,.q-cat,.q-speaker{font-size:9.5px;padding:4px 6px}
+  .speech-bubble{max-width:calc(100% - 16px); padding:8px 11px 10px; border-radius:13px}
+  .speech-bubble::after{width:15px; height:15px; bottom:-8px}
+  .sb-head{gap:6px; margin-bottom:4px}
+  .sb-avatar{width:18px; height:18px}
+  .sb-who{font-size:10.5px}
+  .sb-text{font-size:13.5px; line-height:1.4; letter-spacing:-.3px}
+  .stage-status{padding:10px 14px; gap:9px}
+  .stage-status .ss-txt{font-size:12px}
+  .stage-status small{font-size:10.5px}
   .result-wrap{padding:24px 14px 56px}
   .result-head h2{font-size:22px}
   .field-row{grid-template-columns:1fr}
@@ -818,6 +877,20 @@ kbd{
         <button type="button" data-fs="1" title="글자 크게">A+</button>
         <span class="pf-note">H · Space 로 닫기 · 스크롤 가능</span>
       </div>
+    </div>
+
+    <div class="speech-bubble" id="speech-bubble" role="note" aria-label="질문하는 면접관 말풍선">
+      <div class="sb-head">
+        <span class="sb-avatar" id="sb-avatar" aria-hidden="true"></span>
+        <span class="sb-who" id="sb-who"></span>
+        <span class="sb-live" id="sb-live" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sb-text" id="sb-text"></div>
+    </div>
+
+    <div class="stage-status" id="stage-status" role="status" aria-live="polite">
+      <span class="ss-spin" aria-hidden="true"></span>
+      <span class="ss-txt"><span id="stage-status-text">카메라·마이크 연결 중…</span><small id="stage-status-sub">권한을 허용하면 질문을 바로 읽어 드립니다</small></span>
     </div>
 
     <div class="interviewers" id="interviewers" role="group" aria-label="면접관"></div>
@@ -1930,7 +2003,8 @@ const PRESETS = [
     clips: [], stats: { answered: 0, totalMs: 0 },
     answerStart: 0, answerMs: 0,
     timerTotal: 0, timerLeft: 0, timerRunning: false, lastTick: 0, rafId: 0,
-    voices: [], reviewClipId: null, startedAt: 0, muteAll: false
+    voices: [], reviewClipId: null, startedAt: 0, muteAll: false,
+    hint: false, startSeq: 0, _ttsNoteKey: null, _streamPromise: null
   };
 
   /* ---------- 작은 도구들 ---------- */
@@ -2229,6 +2303,7 @@ const PRESETS = [
     var desk = stage.querySelector('.desk');
     var dh = desk && desk.offsetHeight ? desk.offsetHeight : h * 0.16;
     stage.style.setProperty('--desk-h', (dh - 6).toFixed(1) + 'px');
+    positionSpeechBubble();
   }
 
   function setSpeaker(roleId) {
@@ -2245,6 +2320,84 @@ const PRESETS = [
     $$('.plate-cell').forEach(function (p) { p.classList.remove('speaking'); });
     $('#interviewers').classList.remove('has-speaker');
   }
+
+  /* ============================================================
+     면접관 말풍선 · 연결 상태
+     ============================================================ */
+  function setBubbleSpeaking(on) {
+    var b = $('#speech-bubble');
+    if (b) b.classList.toggle('speaking', !!on);
+  }
+  function hideSpeechBubble() {
+    var b = $('#speech-bubble');
+    if (!b) return;
+    b.classList.remove('on', 'speaking');
+  }
+  function renderSpeechBubble(q, roleId) {
+    var b = $('#speech-bubble');
+    if (!b) return;
+    var r = ROLE_BY_ID[roleId];
+    if (!q || !r) { hideSpeechBubble(); return; }
+    var av = $('#sb-avatar');
+    if (av) av.innerHTML = faceSVG(r);
+    var who = $('#sb-who');
+    if (who) who.textContent = r.name + ' · ' + r.person;
+    var txt = $('#sb-text');
+    if (txt) txt.textContent = q.q;
+    b.setAttribute('data-role', roleId);
+    b.classList.remove('speaking');
+    b.classList.add('on');
+    positionSpeechBubble();
+    requestAnimationFrame(positionSpeechBubble);
+    // 말하는 면접관 하이라이트(살짝 떠오르는 전환 .4s)가 끝난 뒤 한 번 더 맞춘다
+    clearTimeout(renderSpeechBubble._t);
+    renderSpeechBubble._t = setTimeout(positionSpeechBubble, 430);
+  }
+  function positionSpeechBubble() {
+    var b = $('#speech-bubble'), stage = $('#stage');
+    if (!b || !stage || !b.classList.contains('on')) return;
+    var roleId = b.getAttribute('data-role') || S.speakerId;
+    if (!roleId) return;
+    var seat = stage.querySelector('.seat[data-role="' + roleId + '"]');
+    var charEl = seat && seat.querySelector('.character');
+    if (!seat || !charEl) return;
+    var sr = stage.getBoundingClientRect(), cr = charEl.getBoundingClientRect();
+    if (!sr.width || !sr.height || !cr.width) return;
+    var bw = b.offsetWidth, bh = b.offsetHeight;
+    var pad = sr.width < 520 ? 8 : 12;
+    var cx = cr.left + cr.width / 2 - sr.left;          // 말하는 면접관 머리 중심 x
+    var headTop = cr.top - sr.top + cr.height * 0.115;  // 머리카락 꼭대기(캐릭터 높이의 약 11.5%)
+    // 말풍선이 무대 밖으로 잘리지 않도록 가로 중심을 클램프
+    var minC = pad + bw / 2, maxC = sr.width - pad - bw / 2;
+    if (maxC < minC) { minC = maxC = sr.width / 2; }
+    var c = Math.max(minC, Math.min(maxC, cx));
+    // 꼬리 끝(약 13px)이 머리 위 8px 지점에 오도록 배치, 무대 위로 넘치지 않게 클램프
+    var bottom = (sr.height - headTop) + 21;
+    var maxBottom = sr.height - pad - bh;
+    if (bottom > maxBottom) bottom = maxBottom;
+    if (bottom < -bh) bottom = -bh;
+    b.style.left = c.toFixed(1) + 'px';
+    b.style.bottom = bottom.toFixed(1) + 'px';
+    // 꼬리는 말하는 면접관 방향으로 (말풍선 폭 안쪽으로 제한)
+    var tailX = cx - c;
+    var maxTail = Math.max(0, bw / 2 - 22);
+    tailX = Math.max(-maxTail, Math.min(maxTail, tailX));
+    b.style.setProperty('--tail-x', tailX.toFixed(1) + 'px');
+  }
+  function showStageStatus(text, sub) {
+    var box = $('#stage-status');
+    if (!box) return;
+    var t = $('#stage-status-text');
+    if (t) t.textContent = text;
+    var s = $('#stage-status-sub');
+    if (s) { s.textContent = sub || ''; s.style.display = sub ? '' : 'none'; }
+    box.classList.add('on');
+  }
+  function hideStageStatus() {
+    var box = $('#stage-status');
+    if (box) box.classList.remove('on');
+  }
+  function waitMs(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
   /* ============================================================
      음성 (TTS)
@@ -2271,33 +2424,171 @@ const PRESETS = [
     var i = order[roleId] || 0;
     return ko[i % ko.length];
   }
-  function speak(text, roleId, done) {
-    var finished = false;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      clearTimeout(speak._guard);
-      if (done) done();
-    }
-    if (!S.voice || !('speechSynthesis' in window)) { finish(); return; }
-    var synth = window.speechSynthesis;
-    try { synth.cancel(); } catch (e) { /* noop */ }
-    var tone = VOICE_TONE[roleId] || VOICE_TONE.hr;
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR';
-    var v = pickVoice(roleId);
-    if (v) u.voice = v;
-    u.pitch = Math.max(0, Math.min(2, tone.pitch));
-    u.rate = Math.max(0.5, Math.min(2, tone.rate * S.rate));
-    u.volume = 1;
-    u.onend = finish;
-    u.onerror = finish;
-    speak._guard = setTimeout(finish, Math.max(3200, Math.round(text.length * 175 / Math.max(0.6, u.rate)) + 1800));
-    try { synth.speak(u); } catch (e) { finish(); }
+  var TTS = { gen: 0, keepAlive: 0, watchdog: 0, active: false };
+
+  /* 긴 문장은 몇 조각으로 나눠 읽고(브라우저의 긴 발화 끊김 방지), 짧은 조각은 붙인다 */
+  function splitTtsChunks(text) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    var parts = t.match(/[^.!?。?!\n]+[.!?。?!\n]*\s*/g) || [t];
+    parts = parts.map(function (p) { return p.trim(); }).filter(Boolean);
+    var merged = [];
+    parts.forEach(function (p) {
+      if (merged.length && (merged[merged.length - 1].length + p.length + 1) <= 60) {
+        merged[merged.length - 1] += ' ' + p;
+      } else merged.push(p);
+    });
+    var out = [];
+    merged.forEach(function (p) {
+      while (p.length > 90) {
+        var cut = p.lastIndexOf(',', 80);
+        if (cut < 30) cut = p.lastIndexOf(' ', 80);
+        if (cut < 20) cut = 80;
+        out.push(p.slice(0, cut + 1).trim());
+        p = p.slice(cut + 1).trim();
+      }
+      if (p) out.push(p);
+    });
+    return out;
+  }
+  function stopKeepAlive() {
+    if (TTS.keepAlive) { clearInterval(TTS.keepAlive); TTS.keepAlive = 0; }
+  }
+  function startKeepAlive() {
+    stopKeepAlive();
+    if (!('speechSynthesis' in window)) return;
+    // Chrome/macOS에서 긴 발화가 중간에 멈추는 현상 방지용 resume() keep-alive
+    TTS.keepAlive = setInterval(function () {
+      if (!TTS.active) { stopKeepAlive(); return; }
+      try {
+        var synth = window.speechSynthesis;
+        if (synth.speaking && !synth.paused) synth.resume();
+      } catch (e) { /* noop */ }
+    }, 4000);
   }
   function stopSpeaking() {
+    TTS.gen++;                       // 진행 중이던 발화의 콜백 무효화
+    TTS.active = false;
+    clearTimeout(TTS.watchdog); TTS.watchdog = 0;
+    stopKeepAlive();
+    setBubbleSpeaking(false);
     if (!('speechSynthesis' in window)) return;
     try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+  }
+  function noteSpeechProblem(reason) {
+    var q = currentQ();
+    var key = (q ? q.id : '') + '|' + S.idx;
+    if (S._ttsNoteKey === key) return;   // 같은 질문에서는 한 번만 안내
+    S._ttsNoteKey = key;
+    var msg = (reason === 'interrupted' || reason === 'cut')
+      ? '질문 음성이 중간에 끊겼어요. 말풍선으로 확인하거나 ↻ 다시 듣기를 눌러 다시 들을 수 있어요.'
+      : '음성 안내를 재생하지 못했어요. 말풍선으로 확인하거나 ↻ 다시 듣기를 눌러 보세요.';
+    toast(msg, 3600);
+  }
+  function speak(text, roleId, done) {
+    var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+    stopSpeaking();                  // 이전 발화 취소 + 이전 콜백 무효화
+    if (!S.voice || !synth) { if (done) done('mute'); return; }
+    var chunks = splitTtsChunks(text);
+    if (!chunks.length) { if (done) done('empty'); return; }
+
+    var gen = ++TTS.gen;
+    var tone = VOICE_TONE[roleId] || VOICE_TONE.hr;
+    var pitch = Math.max(0, Math.min(2, tone.pitch));
+    var rate = Math.max(0.5, Math.min(2, tone.rate * S.rate));
+    var chunkIdx = 0, retries = 0, finished = false, chunkStart = 0;
+
+    TTS.active = true;
+    setBubbleSpeaking(true);
+    startKeepAlive();
+
+    function isCurrent() { return !finished && gen === TTS.gen; }
+    function finish(reason) {
+      if (!isCurrent()) return;
+      finished = true;
+      TTS.active = false;
+      clearTimeout(TTS.watchdog); TTS.watchdog = 0;
+      stopKeepAlive();
+      setBubbleSpeaking(false);
+      if (done) done(reason || 'end');
+    }
+    function estMs(str) {
+      return Math.max(1400, Math.round(str.length * 230 / Math.max(0.6, rate) + 1200));
+    }
+
+    function speakChunk() {
+      if (!isCurrent()) return;
+      if (chunkIdx >= chunks.length) { finish('end'); return; }
+      var str = chunks[chunkIdx];
+      var u;
+      try { u = new SpeechSynthesisUtterance(str); }
+      catch (e) { finish('error'); noteSpeechProblem('error'); return; }
+      u.lang = 'ko-KR';
+      var v = pickVoice(roleId);
+      if (v) { try { u.voice = v; } catch (e) {} }
+      u.pitch = pitch; u.rate = rate; u.volume = 1;
+      var expect = estMs(str);
+      chunkStart = Date.now();
+      u.onstart = function () { chunkStart = Date.now(); };
+      u.onend = function () {
+        if (!isCurrent()) return;
+        clearTimeout(TTS.watchdog); TTS.watchdog = 0;
+        var elapsed = Date.now() - chunkStart;
+        // 비정상 조기 종료(끝나기엔 너무 짧은 시간) → 한 번 자동으로 다시 읽는다
+        if (retries < 1 && str.length >= 10 && elapsed < Math.min(850, expect * 0.25)) {
+          retries++;
+          TTS.watchdog = setTimeout(function () {
+            if (!isCurrent()) return;
+            try { if (synth.paused) synth.resume(); } catch (e) {}
+            speakChunk();
+          }, 350);
+          return;
+        }
+        if (elapsed < Math.min(850, expect * 0.25)) noteSpeechProblem('cut');
+        chunkIdx++;
+        speakChunk();
+      };
+      u.onerror = function (ev) {
+        if (!isCurrent()) return;
+        clearTimeout(TTS.watchdog); TTS.watchdog = 0;
+        var err = (ev && ev.error) || '';
+        if (err === 'interrupted' || err === 'canceled') {
+          // 오디오 장치 전환 등 외부 요인으로 끊긴 경우: 같은 질문을 한 번 자동 복구
+          if (retries < 1) {
+            retries++;
+            TTS.watchdog = setTimeout(function () {
+              if (!isCurrent()) return;
+              try { synth.cancel(); } catch (e) {}
+              setTimeout(function () { if (isCurrent()) speakChunk(); }, 120);
+            }, 300);
+            return;
+          }
+          finish('interrupted');
+          noteSpeechProblem('interrupted');
+          return;
+        }
+        if ((err === 'audio-busy' || err === 'synthesis-busy') && retries < 1) {
+          retries++;
+          TTS.watchdog = setTimeout(function () { if (isCurrent()) speakChunk(); }, 450);
+          return;
+        }
+        finish('error');
+        noteSpeechProblem(err);
+      };
+      // onend가 끝내 오지 않는 경우를 대비한 안전망
+      TTS.watchdog = setTimeout(function () {
+        if (!isCurrent()) return;
+        try { synth.cancel(); } catch (e) {}
+        finish('timeout');
+        noteSpeechProblem('timeout');
+      }, expect + 3500);
+      try { synth.speak(u); }
+      catch (e) { clearTimeout(TTS.watchdog); finish('error'); noteSpeechProblem('error'); }
+    }
+
+    try { if (synth.paused) synth.resume(); } catch (e) {}
+    // cancel 직후 바로 speak하면 첫 발화가 씹히는 브라우저가 있어 한 박자 뒤 시작
+    setTimeout(function () { if (isCurrent()) speakChunk(); }, 70);
   }
 
   /* ============================================================
@@ -2323,7 +2614,9 @@ const PRESETS = [
     S.clips.forEach(function (c) { try { URL.revokeObjectURL(c.url); } catch (e) {} });
     S.clips = [];
     toggleHint(false);
-    S.phase = 'idle';
+    stopSpeaking();
+    S.phase = 'connecting';
+    var seq = ++S.startSeq;
     S.startedAt = Date.now();
     switchScreen('room');
     renderInterviewers();
@@ -2333,8 +2626,45 @@ const PRESETS = [
     $('#room-mode').textContent = S.order === 'seq' ? '순차 진행' : '랜덤 진행';
     syncVoiceBtn();
     applyMirror();
-    if (S.camera) ensureStream(); else setPipFallback('웹캠 꺼짐', '화면 없이 진행합니다');
-    askQuestion();
+    clearSpeaker();
+    hideSpeechBubble();
+    $('#q-chip').textContent = 'Q1';
+    $('#q-cat').textContent = '';
+    $('#q-speaker').textContent = '';
+    $('#dock-qnum').textContent = 'Q1 / ' + S.queue.length;
+    $('#dock-cat').textContent = '';
+    $('#dock-who').textContent = '';
+    $('#q-text').textContent = '질문을 준비하고 있습니다…';
+    $('#room-count').textContent = '1 / ' + S.queue.length;
+    $('#progress-bar').style.width = '0%';
+    resetTimerDisplay();
+    updateAnswerBtn();
+    if (S.camera) {
+      // 1단계: 카메라·마이크(getUserMedia)와 <video> 스트림 연결부터 끝낸다
+      showStageStatus('카메라·마이크 연결 중…', '권한을 허용하면 질문을 바로 읽어 드립니다');
+      $('#dock-state').textContent = '카메라·마이크 연결 중…';
+    } else {
+      setPipFallback('웹캠 꺼짐', '화면 없이 진행합니다');
+      $('#dock-state').textContent = '질문 준비 중…';
+    }
+
+    var go = function () {
+      if (seq !== S.startSeq || S.screen !== 'room') return;
+      hideStageStatus();
+      askQuestion();
+    };
+
+    if (S.camera) {
+      var p;
+      try { p = ensureStream(); } catch (e) { p = Promise.resolve(null); }
+      Promise.resolve(p).then(function () {
+        if (seq !== S.startSeq) return;
+        // 2단계: 오디오 장치 전환이 가라앉도록 약 600ms 여유를 둔 뒤 첫 질문을 읽는다
+        return waitMs(600).then(go);
+      });
+    } else {
+      waitMs(450).then(go);
+    }
   }
 
   function askQuestion(replay) {
@@ -2356,35 +2686,50 @@ const PRESETS = [
     $('#room-count').textContent = (S.idx + 1) + ' / ' + S.queue.length;
     $('#progress-bar').style.width = Math.round(((S.idx + 1) / S.queue.length) * 100) + '%';
     renderPrompter();
+    renderSpeechBubble(q, roleId);
     updateAnswerBtn();
     resetTimerDisplay();
 
-    var after = function () {
+    var after = function (reason) {
       if (!currentQ()) return;
+      if (S.phase !== 'asking') return;
       S.phase = 'ready';
-      $('#dock-state').textContent = '답변 준비';
+      $('#dock-state').textContent = (reason === 'error' || reason === 'timeout' || reason === 'interrupted' || reason === 'cut')
+        ? '답변 준비 · ↻ 다시 듣기 가능'
+        : '답변 준비';
       updateAnswerBtn();
     };
     if (replay !== true && S.hint) renderPrompter();
-    speak(q.q, roleId, after);
-    if (!S.voice) {
-      setTimeout(function () { if (S.phase === 'asking') after(); }, 900);
+    if (S.voice) {
+      speak(q.q, roleId, after);
+    } else {
+      setBubbleSpeaking(false);
+      setTimeout(function () { if (S.phase === 'asking') after('mute'); }, 700);
     }
   }
 
   function replayQuestion() {
     var q = currentQ();
     if (!q) return;
+    if (!S.voice) {
+      toast('면접관 음성이 꺼져 있어요. 🔊 음성 버튼을 눌러 켤 수 있습니다.');
+      return;
+    }
+    if (S.phase === 'answering') stopAnswer(true);
     stopTimer();
-    if (S.phase === 'answering') stopAnswer();
     S.phase = 'asking';
+    S._ttsNoteKey = null;            // 다시 듣기는 오류 안내를 다시 받을 수 있게
     var roleId = roleIdFor(q);
     setSpeaker(roleId);
+    renderSpeechBubble(q, roleId);
     $('#dock-state').textContent = '다시 듣는 중…';
     updateAnswerBtn();
-    speak(q.q, roleId, function () {
+    speak(q.q, roleId, function (reason) {
+      if (S.phase !== 'asking') return;
       S.phase = 'ready';
-      $('#dock-state').textContent = '답변 준비';
+      $('#dock-state').textContent = (reason === 'error' || reason === 'timeout' || reason === 'interrupted' || reason === 'cut')
+        ? '답변 준비 · ↻ 다시 듣기 가능'
+        : '답변 준비';
       updateAnswerBtn();
     });
   }
@@ -2406,6 +2751,7 @@ const PRESETS = [
     var btn = $('#btn-answer');
     var answering = S.phase === 'answering';
     btn.innerHTML = answering ? '답변 종료 <kbd>R</kbd>' : '답변 시작 <kbd>R</kbd>';
+    btn.disabled = (S.phase === 'connecting');
     btn.style.background = answering
       ? 'linear-gradient(180deg,#e8604f,#b8382c)'
       : '';
@@ -2552,6 +2898,24 @@ const PRESETS = [
     $$('#clip-list video').forEach(function (v) { v.classList.toggle('no-mirror', !S.mirror); });
   }
   /* ---------- 카메라 ---------- */
+  function waitForVideoMetadata(video, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!video) { resolve(); return; }
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        video.removeEventListener('loadedmetadata', finish);
+        video.removeEventListener('loadeddata', finish);
+        clearTimeout(timer);
+        resolve();
+      }
+      var timer = setTimeout(finish, timeoutMs || 1200);
+      if (video.readyState >= 1) { finish(); return; }
+      video.addEventListener('loadedmetadata', finish);
+      video.addEventListener('loadeddata', finish);
+    });
+  }
   function attachStream(stream, audioOnly) {
     S.stream = stream;
     S.audioOnly = !!audioOnly;
@@ -2562,6 +2926,12 @@ const PRESETS = [
     $('#pip').classList.add('live');
     $('#cam-preview').classList.add('live');
     applyMirror();
+    try { var p1 = sv.play(); if (p1 && p1.catch) p1.catch(function () {}); } catch (e) {}
+    try { var p2 = pv.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
+    // <video>에 스트림이 실제로 붙어(loadedmetadata) 재생 준비가 될 때까지 기다린다
+    var waits = [waitForVideoMetadata(sv, audioOnly ? 500 : 1500)];
+    if (!audioOnly) waits.push(waitForVideoMetadata(pv, 800));
+    return Promise.all(waits).then(function () { return stream; });
   }
   function camErrorMessage(err) {
     var n = (err && err.name) || '';
@@ -2571,30 +2941,47 @@ const PRESETS = [
     return ['웹캠을 켤 수 없음', '카메라 없이도 면접은 그대로 진행됩니다.'];
   }
   function ensureStream() {
-    if (S.stream && S.stream.active) return Promise.resolve(S.stream);
+    if (S.stream && S.stream.active) {
+      // 이미 열린 스트림(로비 미리보기 등)도 <video> 연결 상태를 확인한다
+      try {
+        var sv0 = $('#selfView'), pv0 = $('#cam-preview-video');
+        if (sv0.srcObject !== S.stream) sv0.srcObject = S.stream;
+        if (pv0.srcObject !== S.stream) pv0.srcObject = S.stream;
+        $('#pip').classList.add('live');
+        $('#cam-preview').classList.add('live');
+        applyMirror();
+        try { var pr0 = sv0.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); } catch (e) {}
+      } catch (e) {}
+      return waitForVideoMetadata($('#selfView'), 700).then(function () { return S.stream; });
+    }
     if (!S.camera) { setPipFallback('웹캠 꺼짐', '화면 없이 진행합니다'); return Promise.resolve(null); }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setPipFallback('웹캠 사용 불가', '이 브라우저는 카메라를 지원하지 않습니다');
       return Promise.resolve(null);
     }
-    return navigator.mediaDevices
+    if (S._streamPromise) return S._streamPromise;
+    S._streamPromise = navigator.mediaDevices
       .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: true })
-      .then(function (stream) { attachStream(stream, false); return stream; })
+      .then(function (stream) { S._streamPromise = null; return attachStream(stream, false); })
       .catch(function (err) {
         return navigator.mediaDevices.getUserMedia({ audio: true })
           .then(function (stream) {
-            attachStream(stream, true);
-            setPipFallback('카메라 없이 진행', '음성만 녹음합니다');
-            $('#cam-preview').classList.remove('live');
-            return stream;
+            S._streamPromise = null;
+            return attachStream(stream, true).then(function () {
+              setPipFallback('카메라 없이 진행', '음성만 녹음합니다');
+              $('#cam-preview').classList.remove('live');
+              return stream;
+            });
           })
           .catch(function () {
+            S._streamPromise = null;
             var m = camErrorMessage(err);
             setPipFallback(m[0], m[1]);
             toast(m[0] + ' — ' + m[1], 3600);
             return null;
           });
       });
+    return S._streamPromise;
   }
   function stopStream() {
     if (S.stream) {
@@ -2628,7 +3015,7 @@ const PRESETS = [
       rec = mime ? new MediaRecorder(S.stream, { mimeType: mime }) : new MediaRecorder(S.stream);
     } catch (e) { return; }
     var q = currentQ();
-    S.speakerName = S.speakerId ? ROLE_BY_ID[S.speakerId].name : '';
+    S.speakerName = S.speakerId ? ROLE_BY_ID[S.speakerId].name : (q ? ROLE_BY_ID[roleIdFor(q)].name : '');
     S.recMeta = {
       q: q ? q.q : '',
       qid: q ? q.id : '',
@@ -2689,6 +3076,7 @@ const PRESETS = [
 
   /* ---------- 답변 ---------- */
   function toggleAnswer() {
+    if (S.phase === 'connecting') return;      // 카메라·마이크 연결 중에는 답변 시작을 잠금
     if (S.phase === 'answering') { stopAnswer(); return; }
     var q = currentQ();
     if (!q) return;
@@ -2755,6 +3143,8 @@ const PRESETS = [
     var p = $('#prompter');
     p.classList.toggle('on', S.hint);
     p.setAttribute('aria-hidden', String(!S.hint));
+    var stage = $('#stage');
+    if (stage) stage.classList.toggle('hint-on', S.hint);   // 프롬프터가 열리면 말풍선은 아래 레이어로
     var b = $('#btn-hint');
     b.classList.toggle('on', S.hint);
     b.setAttribute('aria-pressed', String(S.hint));
@@ -2985,9 +3375,12 @@ const PRESETS = [
      종료
      ============================================================ */
   function finishInterview() {
+    S.startSeq++;
     stopTimer();
     stopSpeaking();
     clearSpeaker();
+    hideSpeechBubble();
+    hideStageStatus();
     toggleHint(false);
     var done = function () {
       stopStream();
@@ -3005,9 +3398,13 @@ const PRESETS = [
     }
   }
   function backToLobby() {
+    S.startSeq++;
     stopTimer();
     stopSpeaking();
     stopStream();
+    clearSpeaker();
+    hideSpeechBubble();
+    hideStageStatus();
     toggleHint(false);
     switchScreen('lobby');
     renderLobby();
@@ -3086,7 +3483,14 @@ const PRESETS = [
     $('#btn-voice').addEventListener('click', function () {
       S.voice = !S.voice;
       saveSettings(); syncVoiceBtn();
-      if (!S.voice) stopSpeaking();
+      if (!S.voice) {
+        stopSpeaking();
+        if (S.phase === 'asking') {
+          S.phase = 'ready';
+          $('#dock-state').textContent = '답변 준비';
+          updateAnswerBtn();
+        }
+      }
       toast(S.voice ? '면접관 음성을 켰습니다.' : '면접관 음성을 껐습니다.');
     });
     $('#btn-replay').addEventListener('click', replayQuestion);
